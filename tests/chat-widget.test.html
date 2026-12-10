@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- ============================================================
+     Buyer chat widget — history merge, in a browser, with no AWS
+     ------------------------------------------------------------
+     Open this file in a browser (or serve tests/ with any static
+     server) and read the PASS/FAIL list at the top of the page.
+     The socket is a stub: the page plays the server's frames itself.
+     It checks that chat.js asks for its own thread on connect, merges
+     it with the localStorage copy without duplicating anything, keeps
+     what never reached the server, and still sends the old frames.
+     ============================================================ -->
+<html lang="en"><head><meta charset="utf-8"><title>chat widget — history merge test</title>
+<link rel="stylesheet" href="../frontend/assets/css/tokens.css">
+<link rel="stylesheet" href="../frontend/assets/css/base.css">
+<link rel="stylesheet" href="../frontend/assets/css/chat.css">
+</head><body>
+<div class="page"><main class="page__main"><div class="container" id="app"></div></main></div>
+<pre id="out">running…</pre>
+<script>
+var NOW = Date.now();
+var TWO_DAYS = 48 * 3600 * 1000;
+window.CFG = { CHAT_WS_URL: "wss://example.execute-api.us-east-1.amazonaws.com/prod", CURRENCY: "EGP" };
+window.SouqyAPI = { Auth: { user: { id: "user-1", name: "Ibrahim", email: "ibrahim@example.com" }, token: function () { return Promise.resolve("fake-token"); } } };
+
+/* what this device saw last time */
+localStorage.setItem("souqy.chat.v1:user-1", JSON.stringify([
+  { id: "u-1", role: "user", text: "Hi, my order is late", ts: NOW - TWO_DAYS, status: "delivered" },
+  { id: "m-1", role: "agent", text: "Sorry about that, checking", name: "sam@souqy.test", ts: new Date(NOW - TWO_DAYS + 60000).toISOString(), status: "sent" },
+  { id: "sys-1", role: "system", text: "Reconnected", ts: NOW - TWO_DAYS + 90000 },
+  { id: "u-2", role: "user", text: "never sent", ts: NOW - 5000, status: "failed" }
+]));
+
+function FakeWS(url) { window.__ws = this; this.url = url; this.readyState = 0; this.sent = []; }
+FakeWS.prototype.send = function (d) { this.sent.push(JSON.parse(d)); };
+FakeWS.prototype.close = function () { this.readyState = 3; if (this.onclose) { this.onclose({ code: 1000 }); } };
+window.WebSocket = FakeWS;
+</script>
+<script src="../frontend/assets/js/icons.js"></script>
+<script src="../frontend/assets/js/ui.js"></script>
+<script src="../frontend/assets/js/chat.js"></script>
+<script>
+var results = [];
+function t(name, ok, extra) { results.push((ok ? "PASS" : "FAIL") + "  " + name + (ok ? "" : "  " + (extra === undefined ? "" : JSON.stringify(extra)))); }
+function eq(name, got, want) { t(name, JSON.stringify(got) === JSON.stringify(want), { got: got, want: want }); }
+function bubbles() {
+  return Array.prototype.map.call(document.querySelectorAll("#chat-body .msg__bubble"), function (el) { return el.textContent; });
+}
+function countOf(list, text) { return list.filter(function (x) { return x === text; }).length; }
+function days() {
+  return Array.prototype.map.call(document.querySelectorAll("#chat-body .chat-day"), function (el) { return el.textContent; });
+}
+function finish() {
+  document.getElementById("out").textContent = results.join("\n") + "\n" + results.filter(function (r) { return r.indexOf("FAIL") === 0; }).length + " failed";
+}
+
+function waitForWs(next) {
+  if (window.__ws) { return next(); }
+  setTimeout(function () { waitForWs(next); }, 5);
+}
+
+waitForWs(function () {
+  var ws = window.__ws;
+  ws.readyState = 1;
+  ws.onopen();
+  eq("on open the widget pings and nothing else", ws.sent.map(function (f) { return f.action; }), ["ping"]);
+
+  ws.onmessage({ data: JSON.stringify({ type: "ready", roomId: "user:user-1", userId: "user-1" }) });
+  var req = ws.sent.filter(function (f) { return f.action === "getMessages"; })[0];
+  t("on ready it asks for its own thread", !!req, ws.sent);
+  eq("the history request uses the buyer's own room", req && req.roomId, "user:user-1");
+  eq("the history request asks for a limit", req && req.limit, 50);
+  t("the history request carries a requestId", !!(req && req.requestId), req);
+
+  ws.onmessage({ data: JSON.stringify({ type: "history", requestId: req.requestId, roomId: "user:user-1", items: [
+    { id: "t1#aaa", userId: "user-1", name: "ibrahim@example.com", text: "Hi, my order is late", ts: new Date(NOW - TWO_DAYS + 800).toISOString(), side: "buyer" },
+    { id: "t2#bbb", userId: "staff-1", name: "sam@souqy.test", text: "Sorry about that, checking", ts: new Date(NOW - TWO_DAYS + 60000).toISOString(), side: "staff" },
+    { id: "t3#ccc", userId: "staff-1", name: "sam@souqy.test", text: "It ships tomorrow morning.", ts: new Date(NOW - 60000).toISOString(), side: "staff" }
+  ] }) });
+
+  var b = bubbles();
+  eq("the staff reply sent while the tab was closed is now in the thread", countOf(b, "It ships tomorrow morning."), 1);
+  eq("the message this device already had is not duplicated", countOf(b, "Hi, my order is late"), 1);
+  eq("a staff message the device had is not duplicated either (clock skew tolerated)", countOf(b, "Sorry about that, checking"), 1);
+  eq("the message that never left is kept", countOf(b, "never sent"), 1);
+  eq("the local Reconnected note is kept", countOf(Array.prototype.map.call(document.querySelectorAll("#chat-body .chat-note"), function (e) { return e.textContent; }), "Reconnected"), 1);
+  t("the failed message still offers a retry", !!document.querySelector("[data-resend]"), document.getElementById("chat-body").innerHTML.slice(0, 300));
+  eq("the thread is in time order", b.indexOf("Hi, my order is late") < b.indexOf("Sorry about that, checking") && b.indexOf("Sorry about that, checking") < b.indexOf("It ships tomorrow morning."), true);
+  eq("one day divider per day, not a hard-coded Today", days().length, 2);
+  eq("the newest divider is Today", days()[1], "Today");
+  eq("one unseen staff message shows on the badge", document.getElementById("chat-badge").textContent, "1");
+  eq("... and the badge is visible while the panel is closed", document.getElementById("chat-badge").hidden, false);
+
+  /* a second history frame (a reconnect) must not duplicate anything */
+  ws.onmessage({ data: JSON.stringify({ type: "history", requestId: "h-2", roomId: "user:user-1", items: [
+    { id: "t1#aaa", userId: "user-1", name: "ibrahim@example.com", text: "Hi, my order is late", ts: new Date(NOW - TWO_DAYS + 800).toISOString(), side: "buyer" },
+    { id: "t2#bbb", userId: "staff-1", name: "sam@souqy.test", text: "Sorry about that, checking", ts: new Date(NOW - TWO_DAYS + 60000).toISOString(), side: "staff" },
+    { id: "t3#ccc", userId: "staff-1", name: "sam@souqy.test", text: "It ships tomorrow morning.", ts: new Date(NOW - 60000).toISOString(), side: "staff" }
+  ] }) });
+  eq("a repeat history frame changes nothing", bubbles().length, b.length);
+  eq("... and does not inflate the badge", document.getElementById("chat-badge").textContent, "1");
+
+  /* sending still works, and the echo is still ignored */
+  window.SouqyChat.open();
+  eq("opening clears the badge", document.getElementById("chat-badge").hidden, true);
+  window.SouqyChat.send("hello from the harness");
+  var out = ws.sent[ws.sent.length - 1];
+  eq("sendMessage frame is unchanged", [out.action, out.roomId, out.message], ["sendMessage", "user:user-1", "hello from the harness"]);
+  t("sendMessage still carries a clientId", !!out.clientId, out);
+  ws.onmessage({ data: JSON.stringify({ type: "message", roomId: "user:user-1", from: "user", userId: "user-1", name: "ibrahim@example.com", text: "hello from the harness", ts: new Date().toISOString(), clientId: out.clientId, id: "t9#zzz" }) });
+  eq("the sender's own echo is still ignored", countOf(bubbles(), "hello from the harness"), 1);
+  ws.onmessage({ data: JSON.stringify({ type: "message", roomId: "user:user-1", from: "user", userId: "staff-1", name: "sam@souqy.test", text: "Got it, thanks.", ts: new Date().toISOString(), id: "t10#yyy" }) });
+  eq("a live staff message still arrives", countOf(bubbles(), "Got it, thanks."), 1);
+
+  /* a refused history fetch must not toast the buyer */
+  var toastsBefore = document.querySelectorAll(".toast").length;
+  ws.onmessage({ data: JSON.stringify({ type: "error", requestId: req.requestId, message: "You are not part of that conversation." }) });
+  eq("an error for a history request is silent", document.querySelectorAll(".toast").length, toastsBefore);
+  ws.onmessage({ data: JSON.stringify({ type: "error", message: "The message was empty." }) });
+  eq("a real error still toasts", document.querySelectorAll(".toast").length, toastsBefore + 1);
+
+  finish();
+});
+</script>
+</body></html>

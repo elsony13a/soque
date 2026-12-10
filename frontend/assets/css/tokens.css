@@ -1,0 +1,167 @@
+/* ============================================================
+   Souqy — Design tokens
+   Single source of truth for colour, type, space, radius, depth.
+   Nothing in the other stylesheets hard-codes a raw value.
+   ============================================================ */
+
+:root {
+  /* ---------- Brand: one orange accent, full ramp ---------- */
+  --brand-50:  #FFF5EE;
+  --brand-100: #FFE7D6;
+  --brand-200: #FFCDAE;
+  --brand-300: #FFAC7C;
+  --brand-400: #FF8A47;
+  --brand-500: #F96C15;
+  --brand-600: #E4570A;
+  --brand-700: #BC450A;
+  --brand-800: #93380C;
+  --brand-900: #6E2B0C;
+
+  /* ---------- Neutral ramp (cool grey, 12 steps) ---------- */
+  --grey-0:   #FFFFFF;
+  --grey-25:  #FCFCFD;
+  --grey-50:  #F7F8FA;
+  --grey-100: #F0F2F5;
+  --grey-200: #E4E7EC;
+  --grey-300: #D0D5DD;
+  --grey-400: #98A2B3;
+  --grey-500: #667085;
+  --grey-600: #4A5565;
+  --grey-700: #344054;
+  --grey-800: #1D2939;
+  --grey-900: #101828;
+  --grey-950: #0A0F1A;
+
+  /* ---------- Support hues (used only for status, never decoration) ---------- */
+  --green-50:  #ECFDF3;
+  --green-200: #A6F4C5;
+  --green-500: #12B76A;
+  --green-700: #027A48;
+  --amber-50:  #FFFAEB;
+  --amber-200: #FEDF89;
+  --amber-500: #F79009;
+  --amber-700: #B54708;
+  --red-50:    #FEF3F2;
+  --red-200:   #FECDCA;
+  --red-500:   #F04438;
+  --red-700:   #B42318;
+  --blue-50:   #EFF8FF;
+  --blue-500:  #2E90FA;
+  --blue-700:  #175CD3;
+
+  /* ---------- Semantic aliases ---------- */
+  --bg:            var(--grey-50);
+  --bg-elevated:   var(--grey-0);
+  --bg-sunken:     var(--grey-100);
+  --bg-inverse:    var(--grey-900);
+  --surface:       var(--grey-0);
+  --surface-hover: var(--grey-50);
+  --surface-tint:  var(--brand-50);
+
+  --fg:            var(--grey-900);
+  --fg-muted:      var(--grey-600);
+  --fg-subtle:     var(--grey-500);
+  --fg-inverse:    var(--grey-0);
+  --fg-on-brand:   var(--grey-0);
+
+  --border:        var(--grey-200);
+  --border-strong: var(--grey-300);
+  --border-brand:  var(--brand-200);
+
+  --brand:         var(--brand-500);
+  --brand-hover:   var(--brand-600);
+  --brand-active:  var(--brand-700);
+  --brand-soft:    var(--brand-50);
+
+  --success:       var(--green-700);
+  --success-soft:  var(--green-50);
+  --warning:       var(--amber-700);
+  --warning-soft:  var(--amber-50);
+  --danger:        var(--red-700);
+  --danger-soft:   var(--red-50);
+  --info:          var(--blue-700);
+  --info-soft:     var(--blue-50);
+
+  --focus-ring:    0 0 0 3px rgba(249, 108, 21, 0.28);
+  --focus-ring-in: 0 0 0 3px rgba(249, 108, 21, 0.18);
+
+  /* ---------- Typography ---------- */
+  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Roboto Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* Size / line-height pairs */
+  --text-2xs: 11px;   --leading-2xs: 14px;
+  --text-xs:  12px;   --leading-xs:  16px;
+  --text-sm:  13px;   --leading-sm:  18px;
+  --text-md:  14px;   --leading-md:  20px;
+  --text-base:15px;   --leading-base:22px;
+  --text-lg:  17px;   --leading-lg:  24px;
+  --text-xl:  20px;   --leading-xl:  28px;
+  --text-2xl: 24px;   --leading-2xl: 32px;
+  --text-3xl: 30px;   --leading-3xl: 38px;
+  --text-4xl: 38px;   --leading-4xl: 46px;
+  --text-5xl: clamp(30px, 4.2vw, 44px); --leading-5xl: 1.08;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --tracking-tight: -0.018em;
+  --tracking-snug:  -0.01em;
+  --tracking-wide:   0.02em;
+  --tracking-caps:   0.06em;
+
+  /* ---------- Spacing: 4 / 8 / 16 / 24 / 32 base rhythm ---------- */
+  --space-0:   0;
+  --space-05:  2px;
+  --space-1:   4px;
+  --space-2:   8px;
+  --space-25:  12px;   /* half-step, used only inside dense components */
+  --space-3:   16px;
+  --space-4:   24px;
+  --space-5:   32px;
+  --space-6:   48px;
+  --space-7:   64px;
+  --space-8:   96px;
+
+  /* ---------- Radii ---------- */
+  --radius-xs:  4px;
+  --radius-sm:  6px;
+  --radius-md:  10px;
+  --radius-lg:  14px;
+  --radius-xl:  20px;
+  --radius-2xl: 28px;
+  --radius-pill: 999px;
+
+  /* ---------- Depth ---------- */
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 10px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.05);
+  --shadow-lg: 0 12px 24px -6px rgba(16, 24, 40, 0.10), 0 4px 8px -4px rgba(16, 24, 40, 0.06);
+  --shadow-xl: 0 24px 48px -12px rgba(16, 24, 40, 0.18), 0 8px 16px -8px rgba(16, 24, 40, 0.08);
+  --shadow-brand: 0 8px 20px -8px rgba(228, 87, 10, 0.55);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+
+  /* ---------- Layout ---------- */
+  --container: 1240px;
+  --gutter: var(--space-3);
+  --header-h: 64px;
+
+  /* ---------- Layers ---------- */
+  --z-header: 50;
+  --z-scrim: 90;
+  --z-drawer: 100;
+  --z-chat: 80;   /* sits under the cart drawer scrim */
+  --z-toast: 140;
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: var(--space-4); --header-h: 72px; }
+}

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Souqy — Everyday essentials, delivered across Egypt</title>
+  <meta name="description" content="Souqy is Egypt's multi-vendor marketplace: phones, electronics, fashion and home essentials with next-day delivery and free returns.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F96C15'/%3E%3Cpath d='M10 11h12l1 12H9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 11V9a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/chat.css">
+  <link rel="stylesheet" href="assets/css/support.css">
+</head>
+<body>
+  <div class="page">
+
+    <!-- ============ Top utility bar ============ -->
+    <div class="topbar">
+      <div class="container topbar__inner">
+        <span class="topbar__promo"><span data-icon="truck" data-icon-size="14"></span> Free delivery on orders over EGP 500</span>
+        <nav class="topbar__links" aria-label="Utility">
+          <a class="topbar__link" href="#/"><span data-icon="pin" data-icon-size="14"></span> Deliver to Ismailia</a>
+          <span class="topbar__dot topbar__hide-sm"></span>
+          <a class="topbar__link topbar__hide-sm" href="#/sell">Sell on Souqy</a>
+          <a class="topbar__link" href="#/" data-chat-open>Help</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ============ Header ============ -->
+    <header class="header">
+      <div class="container header__inner">
+        <a class="brand" href="#/" aria-label="Souqy home">
+          <span class="brand__mark"><span data-icon="bag"></span></span>
+          <span class="brand__name">Souqy<span>.</span></span>
+        </a>
+
+        <div class="search">
+          <form class="search__form" role="search" data-search-form>
+            <select class="search__cat" aria-label="Search category" data-search-cat>
+              <option value="">All categories</option>
+            </select>
+            <input class="search__input" type="search" placeholder="Search for products, brands and stores" aria-label="Search products" data-search-input>
+            <button class="search__btn" type="submit"><span data-icon="search" data-icon-size="18"></span> Search</button>
+          </form>
+        </div>
+
+        <div class="header__actions">
+          <a class="h-action" href="#/account" data-account-link>
+            <span data-icon="user" data-icon-size="22"></span>
+            <span class="h-action__text">
+              <span class="h-action__label" data-account-label>Hello, sign in</span>
+              <span class="h-action__value" data-account-value>Account</span>
+            </span>
+          </a>
+          <button class="h-action" type="button" data-saved aria-label="Saved items">
+            <span data-icon="heart" data-icon-size="22"></span>
+            <span class="h-action__text"><span class="h-action__label">Saved</span><span class="h-action__value">Wishlist</span></span>
+            <span class="h-action__badge" data-saved-count hidden>0</span>
+          </button>
+          <button class="h-action h-action--cart" type="button" data-cart-open aria-label="Open cart">
+            <span data-icon="cart" data-icon-size="22"></span>
+            <span class="h-action__text"><span class="h-action__label">Your</span><span class="h-action__value">Cart</span></span>
+            <span class="h-action__badge" data-cart-count hidden>0</span>
+          </button>
+        </div>
+
+        <div class="search search--mobile">
+          <form class="search__form" role="search" data-search-form>
+            <input class="search__input" type="search" placeholder="Search Souqy" aria-label="Search products" data-search-input>
+            <button class="search__btn" type="submit" aria-label="Search"><span data-icon="search" data-icon-size="18"></span></button>
+          </form>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============ Category strip (filled from GET /api/categories) ============ -->
+    <nav class="catnav" aria-label="Categories">
+      <div class="container catnav__inner" data-catnav>
+        <a class="catnav__link catnav__link--all is-active" href="#/"><span data-icon="menu" data-icon-size="16"></span> All</a>
+        <span class="sk sk--line" style="width:64px;height:12px;flex:none"></span>
+        <span class="sk sk--line" style="width:52px;height:12px;flex:none"></span>
+        <span class="sk sk--line" style="width:72px;height:12px;flex:none"></span>
+        <span class="sk sk--line" style="width:56px;height:12px;flex:none"></span>
+        <span class="sk sk--line" style="width:80px;height:12px;flex:none"></span>
+      </div>
+    </nav>
+
+    <main class="page__main">
+      <div class="container" id="app"></div>
+    </main>
+
+    <!-- ============ Footer ============ -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer__top">
+          <div class="footer__brand">
+            <a class="brand" href="#/">
+              <span class="brand__mark"><span data-icon="bag"></span></span>
+              <span class="brand__name">Souqy<span>.</span></span>
+            </a>
+            <p class="footer__tagline">Egypt's marketplace for everyday essentials. Built and run by local sellers, delivered to your door.</p>
+            <div class="footer__social">
+              <a href="#/" aria-label="Facebook"><span data-icon="chat" data-icon-size="16"></span></a>
+              <a href="#/" aria-label="Instagram"><span data-icon="camera" data-icon-size="16"></span></a>
+              <a href="#/" aria-label="Newsletter"><span data-icon="send" data-icon-size="16"></span></a>
+            </div>
+          </div>
+          <div>
+            <div class="footer__col-title">Shop</div>
+            <div class="footer__links">
+              <a href="#/" data-footer-flash>Flash sales</a>
+              <a href="#/">New arrivals</a>
+              <a href="#/">Official stores</a>
+              <a href="#/">Gift cards</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer__col-title">Help</div>
+            <div class="footer__links">
+              <a href="#/account">My account</a>
+              <a href="#/orders">My orders</a>
+              <a href="#/returns">Returns &amp; refunds</a>
+              <a href="#/">Delivery times</a>
+              <a href="#/" data-chat-open>Contact support</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer__col-title">Sell</div>
+            <div class="footer__links">
+              <a href="#/sell">Seller dashboard</a>
+              <a href="#/">Fees &amp; payouts</a>
+              <a href="#/">Seller academy</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer__col-title">Company</div>
+            <div class="footer__links">
+              <a href="#/">About Souqy</a>
+              <a href="#/">Careers</a>
+              <a href="#/">Privacy</a>
+              <a href="#/">Terms of use</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer__bottom">
+          <span>© 2026 Souqy. All rights reserved.</span>
+          <div class="footer__pay">
+            <span>VISA</span><span>MASTERCARD</span><span>MEEZA</span><span>CASH ON DELIVERY</span><span>SOUQY PAY</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/cart.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/product.js"></script>
+  <script src="assets/js/account.js"></script>
+  <script src="assets/js/orders.js"></script>
+  <script src="assets/js/merchant.js"></script>
+  <script src="assets/js/admin.js"></script>
+  <script src="assets/js/chat.js"></script>
+  <script src="assets/js/support.js"></script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pay for your order — Souqy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23F96C15'/%3E%3Cpath d='M10 11h12l1 12H9z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13 11V9a3 3 0 0 1 6 0v2' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/tokens.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="pay">
+  <div class="page">
+    <header class="header">
+      <div class="container header__inner">
+        <a class="brand" href="index.html" aria-label="Souqy home">
+          <span class="brand__mark"><span data-icon="bag"></span></span>
+          <span class="brand__name">Souqy<span>.</span></span>
+        </a>
+        <div class="header__actions">
+          <span class="row t-xs subtle" style="gap:6px"><span data-icon="lock" data-icon-size="14"></span> Secure payment</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="page__main">
+      <div class="container">
+        <div class="pay-wrap" data-pay-root>
+          <div class="panel">
+            <div class="panel__head"><h1 class="panel__title">Payment</h1></div>
+            <div class="sk sk--line sk--w40"></div>
+            <div class="sk" style="height:56px;border-radius:var(--radius-lg);margin-top:var(--space-3)"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script>
+  /* ============================================================
+     Payment page for the learning-only gateway.
+
+     POST /api/orders answers with  paymentUrl: "/pay-mock.html?order=<id>&amount=<total>"
+     (backend/src/server.js). This page stands in for the real gateway page.
+
+     It never marks anything paid itself. It calls POST /api/dev/mock-pay, which
+     exists only when ENABLE_MOCK_PAY=true, and that endpoint signs a body and calls
+     the real webhook (POST /api/webhooks/payment). The order only becomes 'paid'
+     when that webhook transaction commits. A real gateway (Paymob, Fawry) calls the
+     same webhook from its own servers.
+     ============================================================ */
+  (function () {
+    'use strict';
+
+    var UI = window.SouqyUI;
+    var API = window.SouqyAPI.API;
+    var $ = UI.$, esc = UI.esc, money = UI.money;
+    var I = window.Icons;
+
+    var params = new URLSearchParams(location.search);
+    var orderId = params.get('order');
+    var amount = Number(params.get('amount') || 0);
+    var root = $('[data-pay-root]');
+    var busy = false;
+
+    function shell(inner) {
+      root.innerHTML = '<div class="panel">' + inner + '</div>';
+      I.hydrate(root);
+    }
+
+    function badLink() {
+      shell(
+        '<div class="state state--error" style="border:0">' +
+          '<div class="state__icon">' + I.svg('alert', { size: 24 }) + '</div>' +
+          '<div class="state__title">This payment link is incomplete</div>' +
+          '<p class="state__text">It needs an order number and an amount. Open your orders and start the payment again.</p>' +
+          '<div class="state__actions"><a class="btn btn--primary" href="index.html#/orders">Go to my orders</a></div>' +
+        '</div>');
+    }
+
+    function ready() {
+      shell(
+        '<div class="panel__head"><h1 class="panel__title">Confirm your payment</h1>' +
+          '<span class="badge badge--brand-soft">Order #' + esc(orderId) + '</span></div>' +
+        '<div class="row-between" style="padding:var(--space-3) 0;border-bottom:1px solid var(--border)">' +
+          '<span class="t-sm muted">Amount due</span>' +
+          '<span class="price" style="font-size:var(--text-xl)">' + money(amount) + '</span>' +
+        '</div>' +
+        '<p class="t-sm muted" style="margin-top:var(--space-3)">Your items are reserved while you pay. If the payment does not complete, the order is cancelled and the stock goes back on sale.</p>' +
+        '<div class="inline-note" style="margin-top:var(--space-3)">' + I.svg('alert', 16) +
+          '<span>This is the learning gateway, not a real card form. Pressing pay sends a signed webhook to the backend exactly like a real provider would.</span></div>' +
+        '<button class="btn btn--primary btn--block btn--lg" type="button" data-pay style="margin-top:var(--space-4)">' +
+          I.svg('lock', 18) + ' Pay ' + money(amount) + '</button>' +
+        '<button class="btn btn--ghost btn--block" type="button" data-fail style="margin-top:var(--space-2)">Simulate a failed payment</button>' +
+        '<div class="t-2xs subtle" style="text-align:center;margin-top:var(--space-3)">' +
+          '<a class="link-quiet" href="index.html#/orders">Cancel and go back to my orders</a></div>');
+
+      $('[data-pay]').addEventListener('click', function () { run('paid'); });
+      $('[data-fail]').addEventListener('click', function () { run('failed'); });
+    }
+
+    function processing() {
+      shell(
+        '<div class="state state--brand" style="border:0">' +
+          '<div class="state__icon"><span class="spinner"></span></div>' +
+          '<div class="state__title">Talking to the payment gateway…</div>' +
+          '<p class="state__text">Keep this page open. It takes a couple of seconds.</p>' +
+        '</div>');
+    }
+
+    function confirmed(order) {
+      var status = order ? order.status : 'paid';
+      if (status !== 'paid') {
+        shell(
+          '<div class="panel__head"><h1 class="panel__title">Payment received</h1>' + I.svg('clock', 20) + '</div>' +
+          '<p class="t-sm muted">The gateway accepted the payment for order #' + esc(orderId) +
+            ', but the order still shows <span class="strong">' + esc(status) + '</span>. ' +
+            'That is normal for a moment while the webhook commits.</p>' +
+          '<a class="btn btn--primary btn--block" href="index.html#/orders" style="margin-top:var(--space-3)">Check my orders</a>');
+        return;
+      }
+      shell(
+        '<div class="success" style="border:0;padding:0">' +
+          '<div class="success__icon">' + I.svg('check', { size: 30 }) + '</div>' +
+          '<h1 class="t-2xl">Payment complete</h1>' +
+          '<p class="t-md muted" style="max-width:44ch">Thank you. The seller is packing your order and you can follow it from your orders page.</p>' +
+          '<span class="success__order">' + I.svg('package', { size: 16 }) + ' Order #' + esc(orderId) + '</span>' +
+          '<div class="success__grid">' +
+            '<div><div class="t-2xs caps subtle">Total paid</div><div class="t-lg strong">' + money(order ? order.total : amount) + '</div></div>' +
+            '<div><div class="t-2xs caps subtle">Status</div><div class="t-lg strong">Paid</div></div>' +
+          '</div>' +
+          '<div class="state__actions">' +
+            '<a class="btn btn--primary" href="index.html#/orders">View my orders</a>' +
+            '<a class="btn btn--secondary" href="index.html">Continue shopping</a>' +
+          '</div>' +
+        '</div>');
+    }
+
+    function failed() {
+      shell(
+        '<div class="panel__head"><h1 class="panel__title">Payment failed</h1></div>' +
+        '<div class="state state--error" style="border:0;padding:0">' +
+          '<div class="state__icon">' + I.svg('alert', { size: 24 }) + '</div>' +
+          '<div class="state__title">The gateway declined this payment</div>' +
+          '<p class="state__text">Order #' + esc(orderId) + ' is cancelled and the items went back on sale. Nothing was charged.</p>' +
+          '<div class="state__actions">' +
+            '<a class="btn btn--primary" href="index.html#/cart">Back to my cart</a>' +
+            '<a class="btn btn--secondary" href="index.html">Keep shopping</a>' +
+          '</div>' +
+        '</div>');
+    }
+
+    function mockDisabled() {
+      shell(
+        '<div class="panel__head"><h1 class="panel__title">The mock gateway is switched off</h1></div>' +
+        '<div class="inline-note">' + I.svg('alert', 16) +
+          '<span>This server answered <code>404</code> for <code>/api/dev/mock-pay</code>. That endpoint only exists when ' +
+          '<code>ENABLE_MOCK_PAY=true</code> is set on the backend.</span></div>' +
+        '<p class="t-sm muted" style="margin-top:var(--space-3)">Order #' + esc(orderId) + ' is still waiting for payment and will be cancelled when its reservation runs out. ' +
+          'With a real gateway (Paymob, Fawry) the buyer never lands on this page: the provider hosts the card form and calls <code>/api/webhooks/payment</code> from its own servers.</p>' +
+        '<a class="btn btn--secondary btn--block" href="index.html#/orders" style="margin-top:var(--space-3)">Back to my orders</a>');
+    }
+
+    function run(status) {
+      if (busy) { return; }
+      busy = true;
+      processing();
+      API.mockPay(Number(orderId), status).then(function () {
+        if (status === 'failed') { failed(); return; }
+        // read the order back instead of trusting the button
+        return API.orders().then(function (orders) {
+          var order = (orders || []).filter(function (o) { return String(o.id) === String(orderId); })[0];
+          confirmed(order);
+        }).catch(function () { confirmed(null); });
+      }).catch(function (e) {
+        busy = false;
+        if (e.status === 404) { mockDisabled(); return; }
+        shell(
+          '<div class="panel__head"><h1 class="panel__title">The payment didn’t go through</h1></div>' +
+          '<div class="state state--error" style="border:0;padding:0">' +
+            '<div class="state__icon">' + I.svg('alert', { size: 24 }) + '</div>' +
+            '<div class="state__title">' + esc(UI.errorText(e)) + '</div>' +
+            '<p class="state__text">Nothing was charged. Your order is still waiting for payment until its reservation ends.</p>' +
+            '<div class="state__actions"><button class="btn btn--primary" type="button" data-retry>Try again</button>' +
+              '<a class="btn btn--secondary" href="index.html#/orders">My orders</a></div>' +
+          '</div>');
+        var retry = root.querySelector('[data-retry]');
+        if (retry) { retry.addEventListener('click', ready); }
+      });
+    }
+
+    if (!orderId || !amount) { badLink(); return; }
+    ready();
+  })();
+  </script>
+</body>
+</html>

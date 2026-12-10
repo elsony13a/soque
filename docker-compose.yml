@@ -1,0 +1,21 @@
+# Local testing only (before AWS): MySQL + DynamoDB Local + backend
+services:
+  db:
+    image: mysql:8.0
+    environment: { MYSQL_ROOT_PASSWORD: root, MYSQL_USER: souqy, MYSQL_PASSWORD: souqy, MYSQL_DATABASE: souqy }
+    ports: ["3306:3306"]
+    volumes: ["./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql", "./db/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql"]
+  dynamo:
+    image: amazon/dynamodb-local
+    ports: ["8000:8000"]
+  backend:
+    build: ./backend
+    ports: ["8080:8080"]
+    depends_on: [db, dynamo]
+    environment:
+      DB_HOST: db
+      AUTH_MODE: dev
+      DYNAMO_ENDPOINT: http://dynamo:8000
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+      ENABLE_MOCK_PAY: "true"

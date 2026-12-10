@@ -1,0 +1,14 @@
+{
+  "name": "souqy-chat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "description": "Souqy support chat: API Gateway WebSocket routes ($connect, $disconnect, sendMessage) on DynamoDB",
+  "dependencies": {
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.600.0",
+    "@aws-sdk/client-dynamodb": "^3.600.0",
+    "@aws-sdk/lib-dynamodb": "^3.600.0",
+    "aws-jwt-verify": "^4.0.1"
+  }
+}

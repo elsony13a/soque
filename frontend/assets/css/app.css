@@ -1,0 +1,208 @@
+/* ============================================================
+   Souqy — App additions
+   Only what the live app needs on top of the design system:
+   real <img> media, image fallbacks, and a few page bits.
+   Every value comes from tokens.css.
+   ============================================================ */
+
+/* ---------- Real product media (S3 URLs from imageUrl()) ---------- */
+.product-card__media img,
+.cart-line__media img,
+.mini-line__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+.product-card:hover .product-card__media img { transform: scale(1.04); }
+
+.gallery__main img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--grey-0);
+}
+.gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Fallback when a product has no image, or the URL is dead ---------- */
+.media__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  background: var(--grey-100);
+  color: var(--grey-400);
+  text-align: center;
+}
+.media__fallback span {
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  font-weight: var(--weight-semibold);
+}
+.gallery__main .media__fallback { border-radius: inherit; }
+
+/* ---------- Rating slot on cards (filled from /reviews) ---------- */
+.rating__empty { font-size: var(--text-2xs); color: var(--fg-subtle); }
+.rating--pending { opacity: 0; }
+
+/* ---------- Skeletons for the product page ---------- */
+.sk--square { aspect-ratio: 1 / 1; border-radius: var(--radius-lg); }
+.sk--pill { height: 22px; border-radius: var(--radius-pill); }
+.sk--title { height: 26px; border-radius: var(--radius-sm); }
+.sk--price { height: 40px; border-radius: var(--radius-md); }
+.sk--block { height: 96px; border-radius: var(--radius-lg); }
+
+/* ---------- Catalogue controls ---------- */
+.catalog__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-4);
+}
+.catalog__note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--fg-subtle);
+}
+
+/* ---------- Breadcrumb row on list pages ---------- */
+.list-head { padding-top: var(--space-1); }
+
+/* ---------- Account panel ---------- */
+.auth-panel { max-width: 440px; margin: var(--space-6) auto 0; }
+.auth-tabs { display: flex; gap: var(--space-1); margin-bottom: var(--space-3); }
+.auth-tabs button {
+  flex: 1;
+  height: 36px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+  background: var(--grey-100);
+}
+.auth-tabs button.is-active { background: var(--grey-900); color: var(--grey-0); }
+.auth-panel .field + .field { margin-top: var(--space-3); }
+.auth-panel .btn--block { margin-top: var(--space-4); }
+
+/* ---------- Small text link ---------- */
+.link-quiet { color: var(--brand-700); font-weight: var(--weight-semibold); }
+.link-quiet:hover { color: var(--brand-800); text-decoration: underline; }
+
+/* ---------- Review form ---------- */
+.review-form {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border-strong);
+}
+.review-form .field + .field { margin-top: var(--space-2); }
+.review-form__actions { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* ---------- Inline notice (non-toast) ---------- */
+.inline-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--amber-50);
+  border: 1px solid var(--amber-200);
+  color: var(--amber-700);
+  font-size: var(--text-sm);
+}
+
+/* ============================================================
+   Batch 2 additions: cart, checkout, orders, seller centre,
+   admin, and the payment page. Every value comes from tokens.css.
+   ============================================================ */
+
+/* ---------- Tab rows that are links (orders / admin) ---------- */
+.auth-tabs a {
+  flex: 1;
+  height: 36px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--fg-muted);
+  background: var(--grey-100);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.auth-tabs a:hover { background: var(--grey-200); }
+.auth-tabs a.is-active { background: var(--grey-900); color: var(--grey-0); }
+
+/* ---------- Chips that are links (admin status filters) ---------- */
+a.chip { color: inherit; text-decoration: none; }
+a.chip:hover { border-color: var(--border-strong); }
+
+/* ---------- Media boxes need a positioning context for the fallback ---------- */
+.cart-line__media,
+.mini-line__media { position: relative; overflow: hidden; }
+.mini-line__media svg { color: var(--fg-subtle); }
+
+/* ---------- Cart lines in the drawer and on the page ---------- */
+.drawer .cart-line__media { width: 64px; height: 64px; }
+.cart-line__media { border-radius: var(--radius-md); overflow: hidden; background: var(--grey-100); flex: none; }
+
+/* ---------- Checkout / cart page two-column layout ---------- */
+.checkout { margin-top: var(--space-4); }
+.checkout .summary-card { position: static; }
+
+/* ---------- Payment page ---------- */
+.pay-wrap { max-width: 520px; margin: var(--space-6) auto; }
+.pay-wrap .panel { padding: var(--space-4); }
+.inline-note code,
+.t-sm code {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.92em;
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--brand-500);
+  border-top-color: transparent;
+  animation: chat-spin 700ms linear infinite;
+}
+
+/* ---------- Seller centre on a narrow screen: the sidebar becomes a tab strip ---------- */
+@media (max-width: 999px) {
+  .sidebar {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-1);
+    height: auto;
+    position: static;
+    overflow-x: auto;
+    padding: var(--space-2) var(--gutter);
+    scrollbar-width: none;
+  }
+  .sidebar::-webkit-scrollbar { display: none; }
+  .sidebar > .brand,
+  .sidebar__group,
+  .sidebar__foot { display: none; }
+  .sidebar__nav { flex-direction: row; gap: var(--space-1); margin-top: 0; }
+  .sidebar__link { white-space: nowrap; }
+  .merchant-body { padding: var(--space-3) var(--gutter) var(--space-6); }
+}
+
+/* ---------- Review / return forms inside a panel ---------- */
+.review-form .field__label { margin-bottom: var(--space-1); }
+.panel .state { padding: var(--space-4) var(--space-2); }
+
+/* ---------- Data tables on a phone: scroll inside the panel, never clip ---------- */
+@media (max-width: 720px) {
+  .panel:has(table.table) { overflow-x: auto; }
+  .panel table.table { min-width: 34rem; }
+}
