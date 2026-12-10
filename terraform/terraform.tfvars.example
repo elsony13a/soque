@@ -1,0 +1,46 @@
+# انسخ الملف ده لـ terraform.tfvars وعدّل اللي محتاج تعديل.
+# كل القيم اللي تحت اختيارية إلا اللي متعلّم عليها.
+
+aws_region = "us-east-1"
+project    = "souqy"
+
+# ---------------- network ----------------
+vpc_cidr             = "10.20.0.0/16"
+public_subnet_count  = 2
+
+# ---------------- containers ----------------
+ecr_repository_name = "soque"
+ecs_cluster_name    = "souqy-cluster"
+ecs_service_name    = "souqy-backend"
+task_cpu            = "512"
+task_memory         = "1024"
+desired_count       = 1
+
+# الـpipeline بيغيّرها للـgit SHA. سيبها latest لحد أول deploy يدوي.
+image_tag = "latest"
+
+# ---------------- database ----------------
+db_identifier          = "souqy-db"
+db_name                = "souqy"
+db_username            = "souqy"
+db_instance_class      = "db.t3.micro"
+db_allocated_storage   = 20
+db_publicly_accessible = false # خليها true مؤقتًا وقت تحميل الـschema بس
+db_skip_final_snapshot = false
+
+# ---------------- app ----------------
+frontend_origin    = "https://frontend-nu-three-eyxvghjulw.vercel.app"
+enable_mock_pay    = true
+refund_mode        = "mock" # بالحرف كده. أي حاجة تانية بتفشّل الـrefund
+return_window_days = 14
+reservation_minutes = 15
+
+# ---------------- storage / messaging ----------------
+orders_queue_name      = "elsony-queue"
+media_bucket_public_read = false
+
+# ---------------- lambdas ----------------
+deploy_order_worker    = false
+order_worker_from_email = "" # لازم يكون SES identity متحقق
+chat_stage_name        = "prod"
+log_retention_days     = 14
